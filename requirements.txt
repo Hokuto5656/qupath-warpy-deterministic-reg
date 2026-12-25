@@ -1,0 +1,11 @@
+numpy>=2.0,<3.0
+scipy>=1.14,<2.0
+pandas>=2.2,<3.0
+opencv-python>=4.10,<5.0
+tifffile>=2024.5
+scikit-learn>=1.5,<2.0
+statsmodels>=0.14,<1.0
+matplotlib>=3.9,<4.0
+Pillow>=10.4
+shapely>=2.0
+pytest>=8.0
