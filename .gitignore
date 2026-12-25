@@ -1,0 +1,30 @@
+# Whole-slide images & QuPath project files (NEVER commit)
+*.ndpi
+*.svs
+*.mrxs
+*.scn
+*.tif
+*.tiff
+*.ome.tif
+*.ome.tiff
+*.bfmemo
+*.qpproj
+*.qpdata
+*.geojson
+
+# Generated figure/preview images
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
+# Python caches & environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+results/
+desktop.ini
+.DS_Store

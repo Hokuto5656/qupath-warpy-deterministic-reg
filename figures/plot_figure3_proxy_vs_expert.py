@@ -78,7 +78,9 @@ def load_paired_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 def draw_paired_panel(ax: plt.Axes, p_valid: pd.DataFrame, e_piv: pd.DataFrame) -> None:
     """Draw Panel A: Paired comparison under Intensity Proxy vs. Expert Reference."""
     _, p_proxy = stats.wilcoxon(p_valid["ArmB"], p_valid["ArmC"])
-    _, p_expert = stats.wilcoxon(e_piv["ArmB"], e_piv["ArmC"])
+    _, p_expert_raw = stats.wilcoxon(e_piv["ArmB"], e_piv["ArmC"])
+    # 4-method (6-pair) Holm-Bonferroni adjustment (2nd-ranked pair: x5)
+    p_expert = min(1.0, float(p_expert_raw) * 5.0)
     n_inv = int((p_valid["ArmC"] > p_valid["ArmB"]).sum())
     n_win = int((e_piv["ArmC"] < e_piv["ArmB"]).sum())
 

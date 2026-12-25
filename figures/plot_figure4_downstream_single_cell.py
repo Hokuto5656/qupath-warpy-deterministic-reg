@@ -22,21 +22,21 @@ REPO_DIR = Path(__file__).resolve().parents[1]
 OUT_PNG = REPO_DIR / "Figures" / "Figure4_v03_downstream_single_cell.png"
 OUT_PDF = REPO_DIR / "Figures" / "Figure4_v03_downstream_single_cell.pdf"
 
-METHODS = ["Manual (4 min)", "Rigid-Only", "Baseline"]
+METHODS = ["Manual (10 min)", "Rigid-Only", "Baseline"]
 COLORS = ["#4292c6", "#969696", "#74c476"]
 
-# SSOT values relative to Proposed
+# SSOT values relative to Proposed (Manual 10-min updated in r24)
 COMPARTMENT_DISCORD = {
-    "P033": [10.81, 7.90, 2.18],
-    "P002": [36.31, 30.78, 21.18],
+    "P033": [6.36, 7.90, 2.18],
+    "P002": [26.34, 30.78, 21.18],
 }
 COMPARTMENT_KAPPA = {
-    "P033": [0.8151, 0.8657, 0.9626],
-    "P002": [0.5270, 0.6001, 0.7239],
+    "P033": [0.8920, 0.8657, 0.9626],
+    "P002": [0.6566, 0.6001, 0.7239],
 }
 BOUNDARY_DISCORD = {
-    "P033": [4.58, 3.12, 0.76],
-    "P002": [13.13, 9.13, 7.21],
+    "P033": [2.69, 3.12, 0.76],
+    "P002": [8.57, 9.13, 7.21],
 }
 
 X_LABELS = [
@@ -141,7 +141,7 @@ def main() -> None:
         COMPARTMENT_DISCORD,
         ylabel="Discordance vs. Proposed (%)",
         title="A. T-Cell Compartment Discordance",
-        ylim_max=45.0,
+        ylim_max=39.0,
         kappa_by_case=COMPARTMENT_KAPPA,
         show_legend=True,
     )
@@ -150,7 +150,7 @@ def main() -> None:
         BOUNDARY_DISCORD,
         ylabel="Boundary-Contact Discordance (%)",
         title="B. Tumor-Boundary Proximity Discordance (≤ 30 µm)",
-        ylim_max=16.5,
+        ylim_max=12.0,
         kappa_by_case=None,
         show_legend=False,
     )

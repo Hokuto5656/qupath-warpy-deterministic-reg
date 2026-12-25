@@ -23,8 +23,14 @@ from PIL import Image
 from scipy.stats import wilcoxon
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = REPO_ROOT / "data" if (REPO_ROOT / "data").is_dir() else REPO_ROOT / "Results"
-OUT_DIR = REPO_ROOT / "Figures" if (REPO_ROOT / "Figures").is_dir() else REPO_ROOT / "figures" / "output"
+DATA_DIR = (
+    REPO_ROOT / "data" if (REPO_ROOT / "data").is_dir() else REPO_ROOT / "Results"
+)
+OUT_DIR = (
+    REPO_ROOT / "Figures"
+    if (REPO_ROOT / "Figures").is_dir()
+    else REPO_ROOT / "figures" / "output"
+)
 CASE_CSV = DATA_DIR / "rebenchmark_per_case.csv"
 PT_CSV = DATA_DIR / "rebenchmark_per_point.csv"
 FIG2_PNG = OUT_DIR / "Figure2_v03_registration_benchmark.png"
@@ -254,12 +260,32 @@ def draw_effort_panel(ax: plt.Axes, c7: pd.DataFrame) -> None:
     ax.grid(axis="y", alpha=0.22)
 
 
+def holm_adjust_pairs(
+    case_df: pd.DataFrame, cols: list[str]
+) -> dict[tuple[str, str], float]:
+    """Compute two-sided Holm-adjusted Wilcoxon p-values across all column pairs."""
+    pairs = [
+        (cols[i], cols[j], safe_wilcoxon(case_df[cols[i]], case_df[cols[j]]))
+        for i in range(len(cols))
+        for j in range(i + 1, len(cols))
+    ]
+    pairs.sort(key=lambda item: item[2])
+    m = len(pairs)
+    adjusted: dict[tuple[str, str], float] = {}
+    running_max = 0.0
+    for idx, (c1, c2, p_val) in enumerate(pairs):
+        running_max = min(1.0, max(running_max, p_val * (m - idx)))
+        adjusted[(c1, c2)] = running_max
+        adjusted[(c2, c1)] = running_max
+    return adjusted
+
+
 def draw_case_panel(ax: plt.Axes, case_df: pd.DataFrame) -> None:
     """Draw Panel B: Primary case-level benchmark across N = 12 held-out cases."""
-    p_prop_vs_man10 = safe_wilcoxon(case_df["ArmC_med"], case_df["FairA_10m_med"])
-    p_prop_vs_base = safe_wilcoxon(case_df["ArmC_med"], case_df["ArmB_med"])
-
     cols = ["FairA_10m_med", "Rigid_med", "ArmB_med", "ArmC_med"]
+    holm_p = holm_adjust_pairs(case_df, cols)
+    p_prop_vs_man10 = holm_p[("ArmC_med", "FairA_10m_med")]
+    p_prop_vs_base = holm_p[("ArmC_med", "ArmB_med")]
     data = [case_df[c].to_numpy(dtype=float) for c in cols]
 
     bp = ax.boxplot(
@@ -328,7 +354,7 @@ def draw_case_panel(ax: plt.Axes, case_df: pd.DataFrame) -> None:
     y_max_all = max(float(np.max(v)) for v in data)
     add_sig_bracket(ax, 3, 4, y_max_all + 3.0, 3.0, f"Holm p = {p_prop_vs_base:.4f}")
     add_sig_bracket(
-        ax, 1, 4, y_max_all + 16.0, 3.5, f"p = {p_prop_vs_man10:.4f} (12/12)"
+        ax, 1, 4, y_max_all + 16.0, 3.5, f"Holm p = {p_prop_vs_man10:.4f} (12/12)"
     )
 
     ax.set_xticks([1, 2, 3, 4])
