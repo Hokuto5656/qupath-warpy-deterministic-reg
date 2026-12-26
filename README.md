@@ -1,12 +1,12 @@
-# qupath-warpy-deterministic-reg
+# qupath-warpy-deterministic-reg (`v1.0.0`)
 
-Deterministic, folding-free whole-slide pathology registration engine for **QuPath** and **Warpy**, accompanying the manuscript:
+Deterministic, folding-free whole-slide pathology registration pipeline for **QuPath** and **Warpy**, accompanying the manuscript:
 
 > **Deterministic Whole-Slide Pathology Registration Built Through LLM-Guided Engineering: Open-Source QuPath Validation and Visual Quality Control**  
 > Masasuke Ohno\*, Eiji Ito, Shunichiro Kuramitsu, Shoichi Haimoto, and Mitsugu Fujita\*  
 > *Submitted to Bioengineering (MDPI), Special Issue: Generative AI for Biosignal and Medical Imaging Analysis.*
 
-> **Runtime Guarantee:** Large language models (Google Gemini via Google Antigravity) were used **solely offline** during literature synthesis and code prototyping. The frozen registration engine contained in this repository makes **zero LLM calls at runtime** and is 100% deterministic and reproducible.
+> **Runtime Guarantee:** Large language models (Google Gemini via Google Antigravity) were used **solely offline** during literature synthesis and code prototyping. The frozen registration pipeline contained in this repository makes **zero LLM calls at runtime** and is 100% deterministic and reproducible.
 
 ---
 
@@ -15,7 +15,7 @@ Deterministic, folding-free whole-slide pathology registration engine for **QuPa
 | Path | Description |
 | :--- | :--- |
 | `registration/auto_warpy_landmarks.py` | Shared OME-TIFF reader, foreground feature builder, and CPU-only coarse-to-fine rigid pre-alignment (`Rigid-Only`). |
-| `registration/warpy_armc_engine.py` | Frozen deterministic registration engine (`Proposed`): stain-aware Ruifrok-Johnston + NGF matching, hybrid micro-lumen/corner anchors, relative strain filtering, and Jacobian folding pruning. Exports QuPath/Warpy-compatible TPS JSON transforms. |
+| `registration/warpy_armc_engine.py` | Frozen deterministic registration pipeline core (`Proposed`): stain-aware Ruifrok-Johnston + NGF matching, hybrid micro-lumen/corner anchors, relative strain filtering, and Jacobian folding pruning. Exports QuPath/Warpy-compatible TPS JSON transforms. |
 | `registration/run_acrobat_armc.py` | ACROBAT external stress-test runner adding 4% border whitening, native-pyramid level mapping, and `AKAZE + RANSAC` 4-DOF similarity fallback when initial rigid correlation falls below 0.25. |
 | `benchmark/evaluate_warpy_3arm_benchmark.py` | Automated brightness-correlation proxy and benchmark-grid (56.8-µm) Jacobian folding audit. |
 | `benchmark/evaluate_warpy_3arm_gt.py` | Case-level nonparametric tests, landmark-level nested mixed-effects models, inter-rater ICC, and Bland-Altman evaluation. |
@@ -60,7 +60,7 @@ pip install -r requirements.txt
    python registration/auto_warpy_landmarks.py /path/to/project.qpproj \
      --fixed-id 17 --moving-ids 18 --mode armc
    ```
-   Use `--all-cases --mode armc` to batch-process all H&E-to-IHC pairs in a project (`--mode armc` selects the frozen `Proposed` engine).
+   Use `--all-cases --mode armc` to batch-process all H&E-to-IHC pairs in a project (`--mode armc` selects the frozen `Proposed` pipeline).
 2. **Running ACROBAT validation**:
    ```bash
    python registration/run_acrobat_armc.py \
