@@ -181,7 +181,7 @@ def draw_workflow_panel(ax: plt.Axes) -> None:
         0.68,
         facecolor="#edf7ef",
         edgecolor="#1b7837",
-        title="2. Proposed Plugin",
+        title="2. Proposed Engine",
         subtitle="QuPath / Warpy (~28 s/slide)",
         body=(
             "• Stain-aware gradient match\n"

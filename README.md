@@ -1,6 +1,6 @@
 # qupath-warpy-deterministic-reg
 
-Deterministic, folding-free whole-slide pathology registration plugin for **QuPath** and **Warpy**, accompanying the manuscript:
+Deterministic, folding-free whole-slide pathology registration engine for **QuPath** and **Warpy**, accompanying the manuscript:
 
 > **Deterministic Whole-Slide Pathology Registration Built Through LLM-Guided Engineering: Open-Source QuPath Validation and Visual Quality Control**  
 > Masasuke Ohno\*, Eiji Ito, Shunichiro Kuramitsu, Shoichi Haimoto, and Mitsugu Fujita\*  
@@ -55,14 +55,20 @@ pip install -r requirements.txt
 
 ## Quick Start
 
-1. **Running ACROBAT validation**:
+1. **Running `Proposed` on your own QuPath project** (exports Warpy-compatible `transform_<moving>_<fixed>.json` files into `project/data/`):
+   ```bash
+   python registration/auto_warpy_landmarks.py /path/to/project.qpproj \
+     --fixed-id 17 --moving-ids 18 --mode armc
+   ```
+   Use `--all-cases --mode armc` to batch-process all H&E-to-IHC pairs in a project (`--mode armc` selects the frozen `Proposed` engine).
+2. **Running ACROBAT validation**:
    ```bash
    python registration/run_acrobat_armc.py \
      --csv /path/to/acrobat_validation_points.csv \
      --images_dir /path/to/acrobat_images \
      --out_dir results/acrobat_armc
    ```
-2. **Updating local image paths**: Scripts that read raw pyramidal OME-TIFFs (`benchmark/evaluate_warpy_3arm_benchmark.py`, `figures/export_p033_p002_4x_qc_overlays.py`) contain `<PATH_TO_...>` placeholders. Point these to your local OME-TIFF and Warpy JSON directories before running.
+3. **Updating local image paths**: Scripts that read raw pyramidal OME-TIFFs (`benchmark/evaluate_warpy_3arm_benchmark.py`, `figures/export_p033_p002_4x_qc_overlays.py`) contain `<PATH_TO_...>` placeholders. Point these to your local OME-TIFF and Warpy JSON directories before running.
 
 ---
 
