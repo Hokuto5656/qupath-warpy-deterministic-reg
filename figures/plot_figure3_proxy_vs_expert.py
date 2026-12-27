@@ -217,6 +217,35 @@ def draw_paired_panel(ax: plt.Axes, p_valid: pd.DataFrame, e_piv: pd.DataFrame) 
     ax.grid(axis="y", alpha=0.22)
 
 
+def _plot_case_point(ax: plt.Axes, cid: str, x: float, y: float) -> None:
+    """Plot one case at its exact coordinates; keep P024 visible over P027."""
+    is_disc = (x < 0) and (y > 0)
+    if cid == "P024":
+        ax.scatter(
+            x,
+            y,
+            facecolors="none",
+            edgecolors="#444444",
+            marker="o",
+            s=86,
+            linewidths=1.6,
+            zorder=5,
+        )
+        return
+    col = C_DISC if is_disc else (C_PROP if (x >= 0 and y >= 0) else "#777777")
+    marker = "D" if is_disc else "o"
+    ax.scatter(
+        x,
+        y,
+        color=col,
+        marker=marker,
+        s=46,
+        edgecolors="white",
+        linewidths=0.65,
+        zorder=4,
+    )
+
+
 def draw_scatter_panel(ax: plt.Axes, merged: pd.DataFrame, e_piv: pd.DataFrame) -> None:
     """Draw Panel B: Per-case improvement correlation with non-overlapping labels."""
     rho, p_rho = stats.spearmanr(merged["d_proxy"], merged["d_expert"])
@@ -253,19 +282,7 @@ def draw_scatter_panel(ax: plt.Axes, merged: pd.DataFrame, e_piv: pd.DataFrame) 
 
     for cid, row in merged.iterrows():
         x, y = float(row["d_proxy"]), float(row["d_expert"])
-        is_disc = (x < 0) and (y > 0)
-        col = C_DISC if is_disc else (C_PROP if (x >= 0 and y >= 0) else "#777777")
-        marker = "D" if is_disc else "o"
-        ax.scatter(
-            x,
-            y,
-            color=col,
-            marker=marker,
-            s=56,
-            edgecolors="white",
-            linewidths=0.7,
-            zorder=4,
-        )
+        _plot_case_point(ax, cid, x, y)
         lx, ly, arrow = label_specs[cid]
         if arrow:
             ax.annotate(

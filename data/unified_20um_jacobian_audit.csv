@@ -1,0 +1,49 @@
+case_id,method,fold_pct_20um,min_det_j_20um
+P002,Rigid-Only,0.0,1.0
+P002,10-min Manual,0.0,0.8787
+P002,Baseline,0.0,0.7841
+P002,Proposed,0.0,0.7195
+P005,Rigid-Only,0.0,1.0
+P005,10-min Manual,0.0,0.8417
+P005,Baseline,0.0,0.881
+P005,Proposed,0.0,0.7545
+P012,Rigid-Only,0.0,1.0
+P012,10-min Manual,0.0,0.892
+P012,Baseline,0.0,0.8718
+P012,Proposed,0.0,0.8572
+P019,Rigid-Only,0.0,1.0
+P019,10-min Manual,0.0,0.9075
+P019,Baseline,0.0,0.6298
+P019,Proposed,0.0,0.7401
+P024,Rigid-Only,0.0,1.0
+P024,10-min Manual,0.0,0.8246
+P024,Baseline,0.0,0.9508
+P024,Proposed,0.0,0.9689
+P026,Rigid-Only,0.0,1.0
+P026,10-min Manual,0.0,0.9351
+P026,Baseline,0.0,0.9027
+P026,Proposed,0.0,0.9223
+P027,Rigid-Only,0.0,1.0
+P027,10-min Manual,0.0,0.9227
+P027,Baseline,0.0,0.9788
+P027,Proposed,0.0,0.9761
+P028,Rigid-Only,0.0,1.0
+P028,10-min Manual,0.0,0.8382
+P028,Baseline,0.0,0.7965
+P028,Proposed,0.0,0.8522
+P030,Rigid-Only,0.0,1.0
+P030,10-min Manual,0.0,0.8664
+P030,Baseline,0.0,0.8456
+P030,Proposed,0.0,0.8388
+P033,Rigid-Only,0.0,1.0
+P033,10-min Manual,0.0,0.9255
+P033,Baseline,0.0,0.9666
+P033,Proposed,0.0,0.9116
+P042,Rigid-Only,0.0,1.0
+P042,10-min Manual,0.0,0.8956
+P042,Baseline,0.0,0.7275
+P042,Proposed,0.0,0.7674
+P050,Rigid-Only,0.0,1.0
+P050,10-min Manual,0.0,0.9212
+P050,Baseline,0.0,0.8385
+P050,Proposed,0.0,0.8536

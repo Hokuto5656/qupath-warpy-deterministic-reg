@@ -139,7 +139,7 @@ def main() -> None:
     draw_grouped_bars(
         axes[0],
         COMPARTMENT_DISCORD,
-        ylabel="Discordance vs. Proposed (%)",
+        ylabel="Discordance vs. Proposed Comparator (%)",
         title="A. T-Cell Compartment Discordance",
         ylim_max=39.0,
         kappa_by_case=COMPARTMENT_KAPPA,
@@ -148,7 +148,7 @@ def main() -> None:
     draw_grouped_bars(
         axes[1],
         BOUNDARY_DISCORD,
-        ylabel="Boundary-Contact Discordance (%)",
+        ylabel="Boundary Discordance vs. Proposed (%)",
         title="B. Tumor-Boundary Proximity Discordance (≤ 30 µm)",
         ylim_max=12.0,
         kappa_by_case=None,

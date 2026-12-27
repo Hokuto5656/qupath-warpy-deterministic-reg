@@ -22,10 +22,13 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SHARED_ROOT = REPO_ROOT.parent
-HE_IMG = SHARED_ROOT / "JSNO44_Presentation" / "images" / "marged" / "fig1_he.png"
-MERGED_IMG = (
-    SHARED_ROOT / "JSNO44_Presentation" / "images" / "marged" / "fig3_merged.png"
-)
+_JSNO44_CANDIDATES = [
+    SHARED_ROOT / "JSNO44_Presentation",
+    SHARED_ROOT.parent / "Presentation-2" / "JSNO44_Presentation",
+]
+JSNO44_DIR = next((p for p in _JSNO44_CANDIDATES if p.exists()), _JSNO44_CANDIDATES[0])
+HE_IMG = JSNO44_DIR / "images" / "marged" / "fig1_he.png"
+MERGED_IMG = JSNO44_DIR / "images" / "marged" / "fig3_merged.png"
 QC_PASS_IMG = REPO_ROOT / "Results" / "qc_overlays" / "P033_Proposed_4x_overlay.png"
 QC_FAIL_IMG = REPO_ROOT / "Results" / "qc_overlays" / "P002_Proposed_4x_overlay.png"
 OUT_PNG = REPO_ROOT / "Figures" / "Figure1_v04_workflow_pathology.png"
@@ -226,14 +229,15 @@ def draw_workflow_panel(ax: plt.Axes) -> None:
     )
 
 
-def _load_on_white(img_path: Path) -> Image.Image:
-    """Composite RGBA/RGB image onto white to avoid black transparency."""
+def _load_on_white(img_path: Path) -> tuple[Image.Image, float]:
+    """Composite RGBA/RGB image onto white and return (resized_img, scale_factor)."""
     with Image.open(img_path) as im:
+        orig_w = im.width
         rgba = im.convert("RGBA")
         bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
         merged = Image.alpha_composite(bg, rgba).convert("RGB")
         merged.thumbnail((1800, 1200), Image.Resampling.LANCZOS)
-        return merged
+        return merged, merged.width / orig_w
 
 
 def _load_cropped_rgb(
@@ -263,6 +267,50 @@ def _style_image_axes(ax: plt.Axes, title: str, footer: str) -> None:
     ax.set_xlabel(footer, fontsize=8.3, color="#444444", labelpad=6)
 
 
+def _draw_scale_bar(
+    ax: plt.Axes,
+    img_w: int,
+    img_h: int,
+    um_per_px: float = 1.774,
+    bar_um: float = 500.0,
+    x_right: float | None = None,
+    y_bar: float | None = None,
+    label: str | None = None,
+    fontsize: float = 8.3,
+) -> None:
+    """Draw a high-contrast physical scale bar at the specified pixel anchor."""
+    bar_px = bar_um / um_per_px
+    x1 = (img_w - img_w * 0.035) if x_right is None else x_right
+    x0 = x1 - bar_px
+    y0 = (img_h - img_h * 0.055) if y_bar is None else y_bar
+    pad_x = max(img_w * 0.014, 14.0)
+    pad_top = img_h * 0.072
+    pad_bot = img_h * 0.025
+    bg = plt.Rectangle(
+        (x0 - pad_x, y0 - pad_top),
+        bar_px + 2 * pad_x,
+        pad_top + pad_bot,
+        facecolor="#000000",
+        edgecolor="none",
+        alpha=0.60,
+        zorder=4,
+    )
+    ax.add_patch(bg)
+    ax.plot([x0, x1], [y0, y0], color="white", linewidth=2.8, zorder=5)
+    bar_label = label if label is not None else f"{int(bar_um)} µm"
+    ax.text(
+        (x0 + x1) / 2,
+        y0 - img_h * 0.022,
+        bar_label,
+        ha="center",
+        va="bottom",
+        fontsize=fontsize,
+        fontweight="bold",
+        color="white",
+        zorder=6,
+    )
+
+
 def draw_qc_panel(
     ax: plt.Axes,
     img_path: Path,
@@ -274,8 +322,10 @@ def draw_qc_panel(
     badge_fg: str,
 ) -> None:
     """Display a real cropped two-color 4x visual QC overlay with status badge."""
-    ax.imshow(_load_cropped_rgb(img_path, crop_frac), aspect="equal")
+    img = _load_cropped_rgb(img_path, crop_frac)
+    ax.imshow(img, aspect="equal")
     _style_image_axes(ax, title, footer)
+    _draw_scale_bar(ax, img.width, img.height, um_per_px=1.774, bar_um=500.0)
     ax.text(
         0.025,
         0.93,
@@ -321,18 +371,54 @@ def main() -> None:
 
     draw_workflow_panel(ax_top)
 
-    ax_b.imshow(_load_on_white(HE_IMG), aspect="equal")
+    img_b, scale_b = _load_on_white(HE_IMG)
+    ax_b.imshow(img_b, aspect="equal")
     _style_image_axes(
         ax_b,
         "B. Reference H&E Tissue Compartments (QuPath)",
         "Whole-slide H&E classifier & inset: tumor, stroma, necrosis, and vessel regions",
     )
+    # Verified from QuPath source screenshots (2 mm = 89 px whole-slide; 50 um = 72 px inset)
+    _draw_scale_bar(
+        ax_b,
+        img_b.width,
+        img_b.height,
+        um_per_px=12.5230 / scale_b,
+        bar_um=2000.0,
+        x_right=img_b.width * 0.418,
+        y_bar=img_b.height * 0.884,
+        label="2 mm",
+        fontsize=7.6,
+    )
+    _draw_scale_bar(
+        ax_b,
+        img_b.width,
+        img_b.height,
+        um_per_px=0.31256 / scale_b,
+        bar_um=100.0,
+        x_right=img_b.width * 0.978,
+        y_bar=img_b.height * 0.945,
+        label="100 µm",
+        fontsize=7.8,
+    )
 
-    ax_c.imshow(_load_on_white(MERGED_IMG), aspect="equal")
+    img_c, scale_c = _load_on_white(MERGED_IMG)
+    ax_c.imshow(img_c, aspect="equal")
     _style_image_axes(
         ax_c,
         "C. Serial Brightfield IHC Mapped onto H&E Single-Cell Space",
         "Stacked 4-µm serial IHC slides warped into the H&E frame with cell detections",
+    )
+    _draw_scale_bar(
+        ax_c,
+        img_c.width,
+        img_c.height,
+        um_per_px=0.31082 / scale_c,
+        bar_um=100.0,
+        x_right=img_c.width * 0.978,
+        y_bar=img_c.height * 0.945,
+        label="100 µm",
+        fontsize=7.8,
     )
 
     draw_qc_panel(

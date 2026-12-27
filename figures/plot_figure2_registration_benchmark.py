@@ -324,7 +324,7 @@ def draw_case_panel(ax: plt.Axes, case_df: pd.DataFrame) -> None:
             fontweight="bold" if idx == 4 else "normal",
         )
 
-    ax.axhline(10.0, color="#0072B2", linestyle=":", linewidth=1.25, alpha=0.9)
+    ax.axhline(30.0, color="#0072B2", linestyle=":", linewidth=1.25, alpha=0.9)
     ax.axhline(50.0, color="#c00000", linestyle="--", linewidth=1.2, alpha=0.85)
     ax.text(
         4.48,
@@ -337,8 +337,8 @@ def draw_case_panel(ax: plt.Axes, case_df: pd.DataFrame) -> None:
     )
     ax.text(
         4.48,
-        10.0,
-        "10 µm\ntolerance",
+        30.0,
+        "30 µm\ncontact",
         ha="left",
         va="center",
         fontsize=7.4,
@@ -373,10 +373,11 @@ def draw_case_panel(ax: plt.Axes, case_df: pd.DataFrame) -> None:
 
 def draw_pooled_supplementary(ax: plt.Axes, pt_df: pd.DataFrame) -> None:
     """Draw Supplementary Figure S1: Exploratory pooled landmark errors (N = 162)."""
-    p_prop_vs_man10 = safe_wilcoxon(pt_df["tre_ArmC_um"], pt_df["tre_FairA_10min_um"])
-    p_prop_vs_base = safe_wilcoxon(pt_df["tre_ArmC_um"], pt_df["tre_ArmB_um"])
-
     cols = ["tre_FairA_10min_um", "tre_Rigid_um", "tre_ArmB_um", "tre_ArmC_um"]
+    holm_p = holm_adjust_pairs(pt_df, cols)
+    p_prop_vs_man10 = holm_p[("tre_ArmC_um", "tre_FairA_10min_um")]
+    p_prop_vs_base = holm_p[("tre_ArmC_um", "tre_ArmB_um")]
+
     data = [pt_df[c].to_numpy(dtype=float) for c in cols]
 
     bp = ax.boxplot(
@@ -416,7 +417,7 @@ def draw_pooled_supplementary(ax: plt.Axes, pt_df: pd.DataFrame) -> None:
             color="#222222",
         )
 
-    ax.axhline(10.0, color="#0072B2", linestyle=":", linewidth=1.25, alpha=0.9)
+    ax.axhline(30.0, color="#0072B2", linestyle=":", linewidth=1.25, alpha=0.9)
     ax.axhline(50.0, color="#c00000", linestyle="--", linewidth=1.2, alpha=0.85)
     ax.text(
         4.46,
@@ -429,8 +430,8 @@ def draw_pooled_supplementary(ax: plt.Axes, pt_df: pd.DataFrame) -> None:
     )
     ax.text(
         4.46,
-        10.0,
-        "10 µm\ntolerance",
+        30.0,
+        "30 µm\ncontact",
         ha="left",
         va="center",
         fontsize=7.6,
@@ -443,8 +444,8 @@ def draw_pooled_supplementary(ax: plt.Axes, pt_df: pd.DataFrame) -> None:
         },
     )
 
-    add_sig_bracket(ax, 3, 4, 128.0, 3.0, f"p = {p_prop_vs_base:.4f}")
-    add_sig_bracket(ax, 1, 4, 141.0, 3.5, f"p = {p_prop_vs_man10:.2e}")
+    add_sig_bracket(ax, 3, 4, 128.0, 3.0, f"Holm p = {p_prop_vs_base:.4f}")
+    add_sig_bracket(ax, 1, 4, 141.0, 3.5, f"Holm p = {p_prop_vs_man10:.2e}")
 
     ax.set_xticks([1, 2, 3, 4])
     ax.set_xticklabels(LABELS, fontsize=9.2)

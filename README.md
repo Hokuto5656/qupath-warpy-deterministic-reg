@@ -17,14 +17,15 @@ Deterministic, folding-free whole-slide pathology registration pipeline for **Qu
 | `registration/auto_warpy_landmarks.py` | Shared OME-TIFF reader, foreground feature builder, and CPU-only coarse-to-fine rigid pre-alignment (`Rigid-Only`). |
 | `registration/warpy_armc_engine.py` | Frozen deterministic registration pipeline core (`Proposed`): stain-aware Ruifrok-Johnston + NGF matching, hybrid micro-lumen/corner anchors, relative strain filtering, and Jacobian folding pruning. Exports QuPath/Warpy-compatible TPS JSON transforms. |
 | `registration/run_acrobat_armc.py` | ACROBAT external stress-test runner adding 4% border whitening, native-pyramid level mapping, and `AKAZE + RANSAC` 4-DOF similarity fallback when initial rigid correlation falls below 0.25. |
-| `benchmark/evaluate_warpy_3arm_benchmark.py` | Automated brightness-correlation proxy and benchmark-grid (56.8-µm) Jacobian folding audit. |
+| `benchmark/evaluate_warpy_3arm_benchmark.py` | Automated brightness-correlation proxy and initial 56.8-µm benchmark-grid Jacobian folding audit (superseded for Table 1 by the unified 20-µm audit below). |
+| `benchmark/audit_unified_20um_jacobian.py` | Unified 20-µm physical-grid Jacobian folding audit across all 4 methods (`N = 12` held-out cases, 48 transforms; reported in Table 1). |
 | `benchmark/evaluate_warpy_3arm_gt.py` | Case-level nonparametric tests, landmark-level nested mixed-effects models, inter-rater ICC, and Bland-Altman evaluation. |
 | `benchmark/evaluate_warpy_armA_effort_curve.py` | Controlled BigWarp effort-accuracy curve evaluation (5, 10, and 15 min). |
 | `benchmark/evaluate_warpy_downstream_impact.py` | Inverse Warpy transform mapping and single-cell compartment / boundary discordance analysis. |
 | `figures/plot_figure*.py` | Manuscript figure generation scripts (600 dpi RGB PNG + vector PDF). |
 | `figures/export_p033_p002_4x_qc_overlays.py` | Reproducible two-color (Red = H&E, Cyan = IHC) `4× visual QC` overlay exporter (`1.774 µm/px`). |
 | `figures/tests/test_figure_scripts.py` | Pytest regression suite verifying figure metadata and SSOT statistics. |
-| `data/` | De-identified summary CSV/JSON tables (internal benchmark summary tables, `stepA`/`stepB` per-case tables, and ACROBAT external validation metrics). |
+| `data/` | De-identified summary CSV/JSON tables (internal benchmark summary tables, `stepA`/`stepB` per-case tables, `unified_20um_jacobian_audit.csv`, and ACROBAT external validation metrics). |
 | `LLM_DESIGN_PROTOCOL.md` | Auditable offline clinician-LLM design protocol, role division, representative prompt stages, and empirical revisions before code freeze. |
 
 ### Terminology Mapping (Manuscript vs. Internal Code Identifiers)
