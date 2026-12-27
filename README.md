@@ -25,6 +25,7 @@ Deterministic, folding-free whole-slide pathology registration pipeline for **Qu
 | `figures/export_p033_p002_4x_qc_overlays.py` | Reproducible two-color (Red = H&E, Cyan = IHC) `4× visual QC` overlay exporter (`1.774 µm/px`). |
 | `figures/tests/test_figure_scripts.py` | Pytest regression suite verifying figure metadata and SSOT statistics. |
 | `data/` | De-identified summary CSV/JSON tables (internal benchmark summary tables, `stepA`/`stepB` per-case tables, and ACROBAT external validation metrics). |
+| `LLM_DESIGN_PROTOCOL.md` | Auditable offline clinician-LLM design protocol, role division, representative prompt stages, and empirical revisions before code freeze. |
 
 ### Terminology Mapping (Manuscript vs. Internal Code Identifiers)
 
