@@ -82,7 +82,7 @@ def _akaze_ransac_rigid_fallback(f_16: np.ndarray, m_16: np.ndarray, best_M: np.
 
     bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)
     matches = bf.knnMatch(des_m, des_f, k=2)
-    good = [m for m, n in matches if len((m, n)) == 2 and m.distance < 0.78 * n.distance] if matches else []
+    good = [pair[0] for pair in matches if len(pair) == 2 and pair[0].distance < 0.78 * pair[1].distance] if matches else []
     if len(good) < 8:
         return best_M, best_ecc
 
@@ -99,17 +99,17 @@ def _akaze_ransac_rigid_fallback(f_16: np.ndarray, m_16: np.ndarray, best_M: np.
         return best_M, best_ecc
 
     hf, wf = f_16.shape[:2]
-    m_warped = cv2.warpAffine(m_u8, M_est, (wf, hf), flags=cv2.INTER_LINEAR, borderValue=0)
-    # Compute correlation on tissue masks/features
+    # Compute Pearson correlation on tissue features (consistent with estimate_rigid_coarse_to_fine)
     _, m_feat_w = build_features(cv2.warpAffine(m_16, M_est, (wf, hf), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255)))
-    a = f_feat.ravel()
-    b = m_feat_w.ravel()
-    na = np.linalg.norm(a)
-    nb = np.linalg.norm(b)
-    ecc_new = float(np.dot(a, b) / max(na * nb, 1e-8))
-    if ecc_new > best_ecc:
+    a = f_feat.ravel()[::4]
+    b = m_feat_w.ravel()[::4]
+    if np.std(a) > 1e-6 and np.std(b) > 1e-6:
+        ecc_new = float(np.corrcoef(a, b)[0, 1])
+    else:
+        ecc_new = -1.0
+    if np.isfinite(ecc_new) and ecc_new > best_ecc:
         print(f"  [AKAZE-RANSAC Rescue] inliers={int(inliers.sum())}/{len(good)} | ECC: {best_ecc:.4f} -> {ecc_new:.4f}")
-        return M_est.astype(np.float32), ecc_new
+        return M_est.astype(np.float64), ecc_new
     return best_M, best_ecc
 
 

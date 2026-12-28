@@ -19,8 +19,13 @@ import numpy as np
 from PIL import Image
 
 REPO_DIR = Path(__file__).resolve().parents[1]
-OUT_PNG = REPO_DIR / "Figures" / "Figure4_v03_downstream_single_cell.png"
-OUT_PDF = REPO_DIR / "Figures" / "Figure4_v03_downstream_single_cell.pdf"
+OUT_DIR = (
+    REPO_DIR / "Figures"
+    if (REPO_DIR / "Figures").is_dir()
+    else REPO_DIR / "figures" / "output"
+)
+OUT_PNG = OUT_DIR / "Figure4_v03_downstream_single_cell.png"
+OUT_PDF = OUT_DIR / "Figure4_v03_downstream_single_cell.pdf"
 
 METHODS = ["Manual (10 min)", "Rigid-Only", "Baseline"]
 COLORS = ["#4292c6", "#969696", "#74c476"]

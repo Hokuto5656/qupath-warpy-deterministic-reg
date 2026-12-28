@@ -62,7 +62,11 @@ def _extract_float(cell: str) -> float:
 
 
 def test_fig1_source_images_exist() -> None:
-    """Confirm real QuPath and ACROBAT QC images used by Figure 1 exist."""
+    """Confirm real QuPath and QC images used by Figure 1 exist when available."""
+    if not (fig1.HE_IMG.is_file() and fig1.QC_PASS_IMG.is_file()):
+        pytest.skip(
+            "Private institutional QuPath source images are not distributed in the public repository."
+        )
     assert fig1.HE_IMG.is_file()
     assert fig1.MERGED_IMG.is_file()
     assert fig1.QC_PASS_IMG.is_file()
@@ -107,8 +111,10 @@ def test_fig3_load_paired_data_discordant_cases() -> None:
     ],
 )
 def test_fig4_constants_match_downstream_ssot(case_id: str, summary_file: str) -> None:
-    """Figure 4 constants match downstream SSOT summary markdown tables."""
+    """Figure 4 constants match downstream SSOT summary markdown tables when available."""
     md_path = DOWNSTREAM_DIR / summary_file
+    if not md_path.is_file():
+        pytest.skip(f"Upstream markdown summary not bundled in public release: {md_path.name}")
     cols = ["Arm A (Manual)", "Pure Rigid", "Arm B (Baseline AI)"]
 
     comp_row = _parse_metric_row(md_path, "T細胞 組織区画不一致率 (vs Arm C)")
@@ -128,6 +134,28 @@ def test_fig4_constants_match_downstream_ssot(case_id: str, summary_file: str) -
     ]
 
 
+def test_fig4_manual10min_matches_public_csv() -> None:
+    """Figure 4 10-min Manual constants match the public downstream CSV table."""
+    import csv
+
+    csv_path = REPO_ROOT / "data" / "downstream_10min_manual_metrics.csv"
+    if not csv_path.is_file():
+        pytest.skip("Public downstream_10min_manual_metrics.csv not found.")
+    with csv_path.open("r", encoding="utf-8-sig") as fh:
+        rows = {row["case_id"]: row for row in csv.DictReader(fh)}
+    for case_id in ("P033", "P002"):
+        row = rows[case_id]
+        assert fig4.COMPARTMENT_DISCORD[case_id][0] == pytest.approx(
+            float(row["imm_comp_discord_vs_armC_pct"]), abs=1e-4
+        )
+        assert fig4.COMPARTMENT_KAPPA[case_id][0] == pytest.approx(
+            float(row["imm_comp_kappa_vs_armC"]), abs=1e-4
+        )
+        assert fig4.BOUNDARY_DISCORD[case_id][0] == pytest.approx(
+            float(row["imm_30um_contact_discord_vs_armC_pct"]), abs=1e-4
+        )
+
+
 @pytest.mark.parametrize(
     "png_name",
     [
@@ -140,9 +168,10 @@ def test_fig4_constants_match_downstream_ssot(case_id: str, summary_file: str) -
     ],
 )
 def test_current_png_outputs_metadata(png_name: str) -> None:
-    """All six active PNG outputs exist, are RGB, non-empty, and 600 dpi."""
+    """All six active PNG outputs exist, are RGB, non-empty, and 600 dpi when generated."""
     png_path = FIGURES_DIR / png_name
-    assert png_path.is_file()
+    if not png_path.is_file():
+        pytest.skip(f"Pre-rendered PNG not bundled in public release: {png_name}")
     with Image.open(png_path) as im:
         assert im.mode == "RGB"
         assert im.width > 0 and im.height > 0

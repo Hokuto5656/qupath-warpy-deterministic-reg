@@ -170,7 +170,7 @@ def estimate_rigid_coarse_to_fine(
         M2 = M.copy()
         M2[0, 2] -= dx
         M2[1, 2] -= dy
-        wm2 = cv2.warpAffine(wm_bin, M2, (wf64, hf64), flags=cv2.INTER_NEAREST)
+        wm2 = cv2.warpAffine((m_mask64 > 0).astype(np.float32), M2, (wf64, hf64), flags=cv2.INTER_NEAREST)
         wf2 = cv2.warpAffine(m_feat64, M2, (wf64, hf64), flags=cv2.INTER_LINEAR)
 
         inter = np.sum((f_m_norm > 0.5) & (wm2 > 0.5))
@@ -858,10 +858,9 @@ def main():
 
     qpproj = resolve_project_path(args.project)
     proj_dir = os.path.dirname(qpproj)
-    proj_name = os.path.basename(proj_dir)
     preview_dir = args.preview_dir or os.path.join(
-        r"<PATH_TO_LOCAL_DATA>",
-        proj_name,
+        proj_dir,
+        "warpy_previews",
     )
 
     with open(qpproj, "r", encoding="utf-8") as f:

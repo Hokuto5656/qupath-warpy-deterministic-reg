@@ -1,4 +1,4 @@
-# qupath-warpy-deterministic-reg (`v1.0.0`)
+# qupath-warpy-deterministic-reg (`v1.0.2`)
 
 Deterministic, folding-free whole-slide pathology registration pipeline for **QuPath** and **Warpy**, accompanying the manuscript:
 
@@ -86,6 +86,12 @@ pip install -r requirements.txt
 ## License
 
 This project is released under the **MIT License** (see [LICENSE](LICENSE)).
+
+## Changelog
+
+- **`v1.0.2`**: Maintenance bug-fix release. Fixed double-warped foreground mask evaluation during coarse 5-degree rigid search (`registration/auto_warpy_landmarks.py`), replaced placeholder default `--preview-dir` with `<project_dir>/warpy_previews`, fixed `bf.knnMatch` tuple unpacking and aligned AKAZE fallback correlation metric to Pearson correlation (`registration/run_acrobat_armc.py`), fixed `REPO_ROOT` resolution in three `benchmark/` scripts, added `figures/output` fallback to `figures/plot_figure4_downstream_single_cell.py`, and guarded private-asset tests in `figures/tests/test_figure_scripts.py` so `pytest` passes cleanly on a fresh clone.
+- **`v1.0.1`**: Added unified 20-µm Jacobian audit (`benchmark/audit_unified_20um_jacobian.py`, `data/unified_20um_jacobian_audit.csv`), `LLM_DESIGN_PROTOCOL.md`, and calibrated Figure 1–4 scripts (`r39`).
+- **`v1.0.0`**: Initial public release accompanying the *Bioengineering* submission.
 
 ## Citation
 
